@@ -135,18 +135,32 @@ public sealed class Mesh : IDisposable
     {
         if (Primitive != PrimitiveType.Triangles) return;
 
-        // TODO 8.5: calculul normalelor din triunghiuri
-        //   1. un tablou normals cu VertexCount vectori, inițial (0, 0, 0);
-        //   2. pentru fiecare triunghi (indicii Indices[t], Indices[t + 1], Indices[t + 2], cu t din 3 în 3):
-        //      pozițiile pa, pb, pc (GetPosition), normala feței Vector3.Cross(pb - pa, pc - pa),
-        //      adunată la normals[a], normals[b] și normals[c];
-        //   3. pentru fiecare vârf: SetNormal(v, normals[v] / lungimea lui) (atenție la lungimea 0).
-        //   Până atunci, toate normalele sunt "în sus":
-        for (int v = 0; v < VertexCount; v++) SetNormal(v, Vector3.UnitY);
-        if (!_warned)
+        // 8.5: suma normalelor fetelor vecine, pentru fiecare varf
+        Vector3[] normals = new Vector3[VertexCount];   // initial (0, 0, 0)
+
+        for (int t = 0; t < Indices.Length; t += 3)
         {
-            _warned = true;
-            ConsolePanel.PrintMessage("Mesh.ComputeNormals: toate normalele sunt (0, 1, 0) – TODO 8.5");
+            int a = (int)Indices[t];
+            int b = (int)Indices[t + 1];
+            int c = (int)Indices[t + 2];
+
+            Vector3 pa = GetPosition(a);
+            Vector3 pb = GetPosition(b);
+            Vector3 pc = GetPosition(c);
+
+            // normala fetei, nenormalizata: lungimea = 2 * aria triunghiului
+            Vector3 n = Vector3.Cross(pb - pa, pc - pa);
+
+            normals[a] += n;
+            normals[b] += n;
+            normals[c] += n;
+        }
+
+        for (int v = 0; v < VertexCount; v++)
+        {
+            float len = normals[v].Length;
+            // varf nefolosit sau doar in triunghiuri degenerate: evitam impartirea la 0 (NaN)
+            SetNormal(v, len > 1e-8f ? normals[v] / len : Vector3.UnitY);
         }
 
         UpdateVertices();
