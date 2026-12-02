@@ -1,7 +1,7 @@
 namespace Egc;
 
 /// <summary>
-/// NOU: ceasul aplicației (secțiunea 2). Primește la fiecare cadru timpul REAL scurs
+/// Ceasul aplicației (laboratorul 6, secțiunea 2). Primește la fiecare cadru timpul REAL scurs
 /// (args.Time din OnUpdateFrame) și calculează timpul de JOC (DeltaTime, TotalTime),
 /// pe care îl folosesc animațiile: poate fi pus pe pauză, încetinit sau accelerat.
 /// </summary>
@@ -32,11 +32,11 @@ public sealed class Clock
     {
         RealDeltaTime = (float)realSeconds;
 
-        // TODO 6.1: timpul de joc
-        float step = MathF.Min(RealDeltaTime, MaxDelta);   // 6.1: pasul real limitat la 0,1 s
-        DeltaTime = Paused ? 0.0f : step * TimeScale;      // 6.1: 0 în pauză, altfel scalat
-        // 6.1: fără limitare, după o blocare de 0,5 s un obiect care cade ar face un pas uriaș:
-        // ar putea trece prin podea sau ar "sări" brusc, fiindcă viteza și poziția cresc dintr-odată.
+        // Timpul de joc (laboratorul 6, TODO 6.1):
+        //   1. limitați pasul real la MaxDelta (Math.Min / MathF.Min);
+        //   2. în pauză pasul de joc este 0, altfel este pasul limitat înmulțit cu TimeScale.
+        float limited = MathF.Min(RealDeltaTime, MaxDelta);
+        DeltaTime = Paused ? 0.0f : limited * TimeScale;
 
         TotalTime += DeltaTime;
     }
