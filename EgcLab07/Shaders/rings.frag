@@ -28,6 +28,25 @@ void main()
     // Distanta fragmentului fata de centrul discului (0 in centru, ~0.5 la marginea panoului).
     float d = distance(vUV, uCenter);
 
+    // 7.5 (a): discul cu margine neteda (varianta dura: step(d, uRadius))
+    float inside = 1.0 - smoothstep(uRadius - uSoftness, uRadius + uSoftness, d);
+
+    // 7.5 (b): unde care pleaca din centru, aduse din [-1, 1] in [0, 1]
+    float wave = 0.5 + 0.5 * sin(6.2831853 * (d * uFrequency - uTime * uSpeed * 0.25));
+
+    vec3 ringColor = mix(uColorInside * 0.35, uColorInside, wave);
+    vec3 color = mix(uColorOutside, ringColor, inside);
+    FragColor = vec4(color * vColor, 1.0);
+}
+    if (uShowUV)
+    {
+        FragColor = vec4(vUV, 0.0, 1.0);
+        return;
+    }
+
+    // Distanta fragmentului fata de centrul discului (0 in centru, ~0.5 la marginea panoului).
+    float d = distance(vUV, uCenter);
+
    // TODO 7.5 (a): discul (sectiunea 6.2). inside = 1 in interior, 0 in afara.
    //   Incercati intai marginea "dura":   float inside = step(d, uRadius);
    //   apoi marginea neteda:              1.0 - smoothstep(uRadius - uSoftness, uRadius + uSoftness, d)
