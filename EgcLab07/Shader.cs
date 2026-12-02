@@ -70,14 +70,19 @@ public sealed class Shader : IDisposable
     /// </summary>
     public bool Reload()
     {
-        // TODO 7.1: reîncărcarea programului (secțiunea 2.3)
-        //   1. construiți un program NOU din fișiere: if (!TryBuild(out int newHandle)) return false;
-        //      (la eroare, TryBuild a afișat deja mesajul, iar programul vechi rămâne activ);
-        //   2. ștergeți programul vechi (GL.DeleteProgram(Handle)), apoi Handle = newHandle; IsFallback = false;
-        //   3. locațiile uniformelor aparțin programului vechi: goliți _uniformLocations, _missing și _reported;
-        //   4. return true.
-        ConsolePanel.PrintMessage($"{Name}: reîncărcarea nu este scrisă încă (TODO 7.1).");
-        return false;
+        // 7.1: întâi programul nou; dacă are erori, rămâne cel vechi
+        if (!TryBuild(out int newHandle)) return false;
+
+        // abia acum ștergem programul vechi
+        GL.DeleteProgram(Handle);
+        Handle = newHandle;
+        IsFallback = false;
+
+        // locațiile erau ale programului vechi: le cerem din nou
+        _uniformLocations.Clear();
+        _missing.Clear();
+        _reported.Clear();
+        return true;
     }
 
     /// <summary>Adevărat dacă unul dintre fișiere a fost salvat după ultima compilare (pentru reîncărcarea automată).</summary>
