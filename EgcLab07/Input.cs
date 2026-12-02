@@ -4,7 +4,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 namespace Egc;
 
 /// <summary>
-/// NOU: gestionarea input-ului prin ACȚIUNI (secțiunea 5). Restul programului nu întreabă
+/// Gestionarea input-ului prin ACȚIUNI (laboratorul 6, secțiunea 5). Restul programului nu întreabă
 /// "e apăsată tasta Space?", ci "e activă acțiunea Salt?". Legătura acțiune → taste / butoane
 /// de mouse se face într-un singur loc (Bind), deci tastele se pot schimba fără a modifica logica.
 /// O acțiune poate avea mai multe taste (de exemplu A și săgeata stânga).
@@ -72,9 +72,7 @@ public sealed class Input
     /// <summary>ELIBERATĂ ACUM: o tastă a acțiunii era apăsată în cadrul anterior și e liberă în acesta.</summary>
     public bool WasReleased(string action)
     {
-        // TODO 6.4 (a): adevărată într-un singur cadru, la eliberarea tastei / butonului
-        return AnyKey(action, k => _keyboard!.IsKeyReleased(k)) ||
-               AnyButton(action, b => _mouse!.IsButtonReleased(b));
+        return AnyKey(action, k => _keyboard!.IsKeyReleased(k)) || AnyButton(action, b => _mouse!.IsButtonReleased(b));
     }
 
     /// <summary>
@@ -83,8 +81,10 @@ public sealed class Input
     /// </summary>
     public float Axis(string negative, string positive)
     {
-        // TODO 6.4 (b): -1, 0 sau +1; amândouă ținute se anulează (0)
-        return (IsDown(positive) ? 1.0f : 0.0f) - (IsDown(negative) ? 1.0f : 0.0f);
+        float value = 0.0f;
+        if (IsDown(positive)) value += 1.0f;
+        if (IsDown(negative)) value -= 1.0f;
+        return value;
     }
 
     // --- Mouse ----------------------------------------------------------------------------
@@ -123,6 +123,12 @@ public sealed class Input
         Keys.Backspace => "Backspace",
         Keys.Escape => "Esc",
         Keys.KeyPadEnter => "Num Enter",
+        Keys.LeftShift => "Shift",
+        Keys.RightShift => "Shift dreapta",
+        Keys.Up => "↑",
+        Keys.Down => "↓",
+        Keys.Left => "←",
+        Keys.Right => "→",
         _ when key >= Keys.D0 && key <= Keys.D9 => ((int)(key - Keys.D0)).ToString(),
         _ => key.ToString(),
     };
@@ -160,12 +166,14 @@ public static class Actions
     public const string Wireframe = "contur / plin";
     public const string VSync = "VSync pornit / oprit";
     public const string NextScene = "scena următoare";
-    public const string Freeze = "simulează o blocare de 0,5 s";
 
-    // Acțiunile jucătorului (scena laboratorului, P4).
-    public const string Left = "stânga";
-    public const string Right = "dreapta";
-    public const string Forward = "înainte";
-    public const string Back = "înapoi";
-    public const string Jump = "salt (ține = mai sus)";
+    // NOU (laboratorul 7): shaderele și uniformele.
+    public const string ReloadShaders = "reîncarcă shaderele";
+    public const string ShowUV = "afișează coordonatele UV";
+    public const string ParamNext = "parametrul următor";
+    public const string ParamPrevious = "parametrul anterior";
+    public const string ParamIncrease = "parametrul: valoare mai mare";
+    public const string ParamDecrease = "parametrul: valoare mai mică";
+    public const string ParamReset = "parametrul: valoarea implicită";
+    public const string Fine = "reglaj fin (ținută)";
 }
