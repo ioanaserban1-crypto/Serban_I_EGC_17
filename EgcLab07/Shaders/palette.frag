@@ -1,26 +1,40 @@
 #version 330 core
 
-// P5: paleta cosinus (Inigo Quilez): o singura formula, patru vectori, o infinitate de palete.
+// P3: modele repetitive. Coordonatele UV se inmultesc cu uScale, deci pe panou
+// incap uScale "celule"; fiecare functie intoarce 0 (culoarea A) sau 1 (culoarea B).
 
 in vec3 vColor;
 in vec2 vUV;
 
 uniform bool uShowUV;
-uniform float uTime;
-uniform vec3 uA;          // luminozitatea medie a fiecarui canal (r, g, b)
-uniform vec3 uB;          // amplitudinea (cat de mult variaza canalul)
-uniform vec3 uC;          // frecventa (de cate ori se repeta canalul cand t creste cu 1)
-uniform vec3 uD;          // faza (decalajul canalelor intre ele)
-uniform float uRepeat;    // de cate ori se repeta paleta de la polul sud la polul nord
-uniform float uSpeed;     // viteza de "curgere" a culorilor
+uniform vec3 uColorA;
+uniform vec3 uColorB;
+uniform int uPattern;       // 0 = dungi, 1 = tabla de sah, 2 = grila
+uniform float uScale;       // cate celule pe latura panoului
+uniform float uLineWidth;   // grosimea liniilor grilei, ca fractiune din celula
 
 out vec4 FragColor;
 
-vec3 palette(float t)
+// Dungi verticale: jumatate din fiecare celula A, jumatate B.
+float stripes(vec2 p)
 {
-   // TODO 7.6 (a): culoare(t) = a + b * cos(2 * pi * (c * t + d)), pe toate cele trei canale deodata
-   //               (operatiile GLSL cu vec3 se fac pe componente).
-   return vec3(0.35);
+    // 7.4 (a): 0 in prima jumatate a celulei, 1 in a doua
+    return step(0.5, fract(p.x));
+}
+
+// Tabla de sah: celulele alterneaza pe ambele axe.
+float checker(vec2 p)
+{
+    // 7.4 (b): suma indicilor celulei, para = 0, impara = 1
+    return mod(floor(p.x) + floor(p.y), 2.0);
+}
+
+// Grila: linii subtiri la marginea stanga si la marginea de jos a fiecarei celule.
+float gridLines(vec2 p)
+{
+    // 7.4 (c): 1 daca f.x < uLineWidth SAU f.y < uLineWidth
+    vec2 f = fract(p);
+    return 1.0 - step(uLineWidth, f.x) * step(uLineWidth, f.y);
 }
 
 void main()
@@ -31,8 +45,15 @@ void main()
         return;
     }
 
-   // TODO 7.6 (b): t creste de la polul sud la polul nord (vUV.y * uRepeat) si curge in timp (uTime * uSpeed).
-   float t = vUV.y;
-    vec3 color = palette(t);
+    vec2 p = vUV * uScale;
+    float m;
+    if (uPattern == 0)
+        m = stripes(p);
+    else if (uPattern == 1)
+        m = checker(p);
+    else
+        m = gridLines(p);
+
+    vec3 color = mix(uColorA, uColorB, m);
     FragColor = vec4(color * vColor, 1.0);
 }
