@@ -53,6 +53,15 @@ public sealed class UniformSet
                     break;
                 // TODO 7.2: tratați și tipurile Vector2 (SetVector2), Vector3 (SetVector3)
                 //           și bool (SetInt, cu 1 pentru true și 0 pentru false), după modelul de mai sus.
+                case Vector2 v2:                       // 7.2: vec2
+                    shader.SetVector2(name, v2);
+                    break;
+                case Vector3 v3:                       // 7.2: vec3
+                    shader.SetVector3(name, v3);
+                    break;
+                case bool b:                           // 7.2: bool se trimite ca int
+                    shader.SetInt(name, b ? 1 : 0);
+                    break;
                 default:
                     if (Unsupported.Add(value.GetType()))
                     {
