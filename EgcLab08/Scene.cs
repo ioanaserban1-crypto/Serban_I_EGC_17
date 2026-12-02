@@ -139,16 +139,13 @@ public abstract class Scene : IDisposable
     }
 
     /// <summary>
-    /// NOU: matricea care transformă NORMALELE din object space în world space (secțiunea 3).
-    /// Pozițiile se transformă cu matricea model, dar normalele NU: la o scalare neuniformă,
-    /// normala transformată cu matricea model nu mai este perpendiculară pe suprafață.
+    /// Matricea care transforma normalele din object space in world space: (M⁻¹)ᵀ.
     /// </summary>
     public static Matrix3 NormalMatrix(Matrix4 model)
     {
-        // TODO 8.2: matricea normalelor = transpusa inversei părții 3 × 3 a matricei model
-        //   (Matrix3.Invert, Matrix3.Transpose). Până atunci folosim partea 3 × 3 a matricei model:
-        //   corect pentru rotații și scalări uniforme, GREȘIT pentru scalări neuniforme.
-        return new Matrix3(model);
+        // 8.2: transpusa inversei partii 3x3 a matricei model
+        Matrix3 m = new Matrix3(model);   // doar partea 3x3, fara translatie
+        return Matrix3.Transpose(Matrix3.Invert(m));
     }
 
     /// <summary>Desenează normalele obiectelor luminate, ca segmente galbene (tasta V).</summary>
